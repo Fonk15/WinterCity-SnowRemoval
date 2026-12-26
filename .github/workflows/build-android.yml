@@ -45,7 +45,8 @@ jobs:
       - name: Export Android APK
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug "Android" build/WinterCity.apk
+          set -o pipefail
+          godot --headless --verbose --path . --export-debug "Android" build/WinterCity.apk 2>&1 | tee build/export.log
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
