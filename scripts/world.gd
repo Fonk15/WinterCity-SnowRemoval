@@ -57,7 +57,8 @@ func _build_world() -> void:
 	for x in [-24, -16, 16, 24]:
 		for z in [-28, -12, 12, 28]:
 			var h := 7.0 + float(abs(x + z) % 4)
-			var wall_color := [Color(0.62,0.28,0.22), Color(0.78,0.66,0.48), Color(0.35,0.48,0.58), Color(0.65,0.68,0.62)][int(abs(x * 3 + z) / 4) % 4]
+			var wall_colors: Array[Color] = [Color(0.62,0.28,0.22), Color(0.78,0.66,0.48), Color(0.35,0.48,0.58), Color(0.65,0.68,0.62)]
+			var wall_color: Color = wall_colors[int(abs(x * 3 + z) / 4) % 4]
 			_box(self, "EuropeanHouse", Vector3(x, h / 2.0, z), Vector3(8, h, 8), _mat(wall_color))
 			_box(self, "SnowRoof", Vector3(x, h + 0.18, z), Vector3(8.5, 0.35, 8.5), _mat(Color(0.93, 0.97, 1)))
 			for wx in [-2.2, 2.2]:
