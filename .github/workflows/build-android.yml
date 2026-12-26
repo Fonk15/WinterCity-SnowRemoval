@@ -34,26 +34,20 @@ jobs:
           version: 4.3-stable
           export-templates: true
 
-      - name: Configure Android signing
+      - name: Configure Android SDK and signing
         run: |
-          mkdir -p ~/.config/godot ~/.android
-          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          mkdir -p ~/.config/godot build
+          keytool -genkeypair -v -keystore "$PWD/build/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
           printf '[gd_resource type="EditorSettings" format=3]\n[resource]\nexport/android/android_sdk_path = "%s"\nexport/android/java_sdk_path = "%s"\n' "$ANDROID_HOME" "$JAVA_HOME" > ~/.config/godot/editor_settings-4.tres
           test -f "$ANDROID_HOME/platform-tools/adb"
           test -f "$ANDROID_HOME/build-tools/34.0.0/aapt"
-          test -f "$HOME/.android/debug.keystore"
+          test -f "$PWD/build/debug.keystore"
 
       - name: Import project resources
         run: godot --headless --editor --path . --quit
 
-      - name: Export Android APK
-        env:
-          GODOT_ANDROID_KEYSTORE_DEBUG_PATH: ${{ runner.temp }}/debug.keystore
-          GODOT_ANDROID_KEYSTORE_DEBUG_USER: androiddebugkey
-          GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD: android
+      - name: Validate Android export preset
         run: |
-          cp "$HOME/.android/debug.keystore" "${{ runner.temp }}/debug.keystore"
-          mkdir -p build
           godot --headless --verbose --path . --export-debug "Android" build/WinterCity.apk
           test -s build/WinterCity.apk
           file build/WinterCity.apk
